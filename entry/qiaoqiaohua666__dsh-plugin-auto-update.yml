@@ -2,5 +2,5 @@ url: https://github.com/qiaoqiaohua666/dsh-plugin-auto-update
 name: qiaoqiaohua666/dsh-plugin-auto-update
 category: market
 description:
-  en: Scans the plugin market after DSH starts, lists profile-installed plugins with newer registry versions, and installs the updates automatically (dry-run supported).
-  zh: DSH 启动后自动扫描插件市场，列出已安装插件中可用的更新版本并自动安装（支持仅预览不实际更新的 dry-run 模式）。
+  en: Fully automatic plugin updater — after DSH starts it scans the market for newer registry versions of installed plugins and installs them without asking (include/exclude whitelist, dry-run preview, and a scan event included).
+  zh: 全自动插件更新器 — DSH 启动后自动扫描市场，为已安装插件安装新版本而无需逐个确认（支持 include/exclude 白名单、dry-run 预览与 scan 事件）。
