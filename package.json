@@ -1,0 +1,40 @@
+{
+  "name": "dsh-plugin-auto-update",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Automatically checks profile-installed plugins for newer registry versions after DSH starts and installs the updates.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "auto-update",
+    "plugin-market"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qiaoqiaohua666/dsh-plugin-auto-update.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qiaoqiaohua666/dsh-plugin-auto-update/issues"
+  },
+  "homepage": "https://github.com/qiaoqiaohua666/dsh-plugin-auto-update#readme",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

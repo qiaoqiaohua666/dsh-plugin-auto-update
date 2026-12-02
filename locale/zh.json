@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "插件自动更新",
+    "description": "DSH 启动后自动检查已安装插件的新版本并安装更新。",
+    "detail": "docs/DETAIL.md"
+  }
+}

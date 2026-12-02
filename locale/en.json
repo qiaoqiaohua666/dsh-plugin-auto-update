@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugin auto-update",
+    "description": "Checks profile-installed plugins for newer registry versions after DSH starts and installs the updates automatically.",
+    "detail": "docs/DETAIL.md"
+  }
+}
