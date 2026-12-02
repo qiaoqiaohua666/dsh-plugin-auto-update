@@ -46,14 +46,20 @@ function resolved(config) {
  * 从 listVersions 结果里挑出要更新到的版本。
  * listVersions 只返回比已安装版本"新"的版本（newest first），
  * 所以取第一个同时满足过滤条件的即可。
+ *
+ * 返回值里额外带回 `registry`，供 updateBundle 透传，保证从
+ * 真正应答 listVersions 的那个注册源安装，而不是退回默认源。
  */
 function pickVersion(listing, config) {
   if (listing.status !== 'listed') return null
   for (const version of listing.versions) {
+    // 版本未声明 dsh.bundle 时不能替换 bundle，直接跳过（防御式：仅明确 true 才采信）。
+    if (version.bundle !== true) continue
+    // 与运行中 DSH 不兼容（engines.dsh / peer 拒绝）的版本跳过。
     if (version.incompatible !== undefined) continue
     if (config.skipPrerelease && version.prerelease) continue
     if (config.skipDeprecated && version.deprecated !== undefined) continue
-    return version
+    return { version, registry: listing.registry }
   }
   return null
 }
@@ -102,32 +108,55 @@ async function scanOnce(ctx, config) {
   const updated = []
   const skipped = []
   const failed = []
+  let restartRequired = false
 
   // 串行更新：bundle 更新会占用 profile 包锁，并发会冲突。
   for (const bundle of candidates) {
     try {
       const listing = await manager.listVersions(bundle.name)
-      const version = pickVersion(listing, config)
-      if (version === null) {
+      const picked = pickVersion(listing, config)
+      if (picked === null) {
         skipped.push({
           name: bundle.name,
           reason: listing.status === 'listed' ? 'up-to-date' : (listing.reason ?? listing.problem ?? 'unknown'),
         })
         continue
       }
+
+      const { version, registry } = picked
+
       if (config.dryRun) {
         updated.push({ name: bundle.name, from: bundle.version, to: version.version, dryRun: true })
         continue
       }
-      const result = await manager.updateBundle(bundle.name, version.version)
+
+      // 透传应答注册源，避免退回默认源导致版本不一致。
+      const result = await manager.updateBundle(bundle.name, version.version, { registry })
       const application = result.result.application
+
       if (application === 'applied' || application === 'restart-required') {
-        updated.push({ name: bundle.name, from: result.from, to: result.to, application })
+        if (application === 'restart-required') restartRequired = true
+        updated.push({
+          name: bundle.name,
+          from: result.from,
+          to: result.to,
+          application,
+          ...(result.result.restartReason !== undefined ? { restartReason: result.result.restartReason } : {}),
+        })
         ctx.logger?.info?.('plugin-auto-update: updated %s %s -> %s (%s)', bundle.name, result.from, result.to, application)
       } else {
-        const diagnostic = result.result.error?.diagnostic ?? result.result.error?.code ?? 'unknown failure'
-        failed.push({ name: bundle.name, to: version.version, diagnostic })
-        ctx.logger?.warn?.('plugin-auto-update: failed to update %s to %s: %s', bundle.name, version.version, diagnostic)
+        // overridden：更高优先级层获胜，本次更新未生效；failed/cancelled：失败或取消。
+        const error = result.result.error
+        const diagnostic = error?.diagnostic ?? error?.code ?? application
+        const restore = result.restore
+        failed.push({
+          name: bundle.name,
+          to: version.version,
+          application,
+          diagnostic,
+          ...(restore ? { restoredTo: restore.application === 'applied' || restore.application === 'restart-required' ? result.from : undefined } : {}),
+        })
+        ctx.logger?.warn?.('plugin-auto-update: update of %s to %s not applied (%s): %s', bundle.name, version.version, application, diagnostic)
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
@@ -142,6 +171,7 @@ async function scanOnce(ctx, config) {
     updated,
     skipped,
     failed,
+    restartRequired,
     dryRun: config.dryRun,
   }
   ctx.emit('plugin-auto-update/scan', summary)

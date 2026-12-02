@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-auto-update",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Automatically checks profile-installed plugins for newer registry versions after DSH starts and installs the updates.",
   "keywords": [

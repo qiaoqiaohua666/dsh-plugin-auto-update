@@ -9,10 +9,11 @@ DSH 启动后自动识别插件市场，检索你**已安装**的插件是否有
   再读取 `pluginManager.listBundles()`，只保留 **你安装的** registry 插件：
   `installed === true && update === 'registry'`。随发行版附带、未安装、Git 安装的插件一律不碰。
 - 对每个候选调用 `listVersions(name)`（该接口只返回比已安装版本新的版本，最新在前），
-  选出第一个兼容当前 DSH、非 prerelease（除非 `skipPrerelease: false`）、非 deprecated
-  （除非 `skipDeprecated: false`）的版本。
-- `dryRun: false`（默认）时通过 `pluginManager.updateBundle(name, version)` 逐个更新；
-  串行执行，因为 bundle 更新会占用 profile 包锁。
+  选出第一个声明了 `dsh.bundle`、兼容当前 DSH、非 prerelease（除非 `skipPrerelease: false`）、
+  非 deprecated（除非 `skipDeprecated: false`）的版本。
+- `dryRun: false`（默认）时通过 `pluginManager.updateBundle(name, version, { registry })` 逐个更新，
+  并透传 `listVersions` 实际应答的注册源（官方推荐），避免退回默认源导致版本不一致；串行执行，
+  因为 bundle 更新会占用 profile 包锁。
 - `rescanIntervalMs` 设为大于 0 会周期性复查；默认 0 表示每次启动只扫描一次。
 
 ## Configuration（配置）
@@ -32,4 +33,6 @@ DSH 启动后自动识别插件市场，检索你**已安装**的插件是否有
 ## Events（事件）
 
 每次扫描结束后插件会发出 `plugin-auto-update/scan` 事件，负载为
-`{ market, candidates, updated, skipped, failed, dryRun }`。
+`{ market, candidates, updated, skipped, failed, restartRequired, dryRun }`。
+其中 `updated[].application` 为 `'applied'` 或 `'restart-required'`（后者会带 `restartReason`），
+`failed[]` 额外带 `application`（`overridden`/`failed`/`cancelled`）、`diagnostic` 与回滚信息 `restoredTo`。
