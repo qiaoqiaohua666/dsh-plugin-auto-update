@@ -1,8 +1,0 @@
-# 市场条目模板（提交到 awesome-dsh-plugin 仓库，路径 data/plugins/<OWNER>__dsh-plugin-auto-update.yml）
-# 提交前把 <OWNER> 替换为你的 GitHub 用户名，并删除这些注释行（YAML 里的内容就是数据）。
-url: https://github.com/<OWNER>/dsh-plugin-auto-update
-name: <OWNER>/dsh-plugin-auto-update
-category: market
-description:
-  en: Scans the plugin market after DSH starts, lists profile-installed plugins with newer registry versions, and installs the updates automatically (dry-run supported).
-  zh: DSH 启动后自动扫描插件市场，列出已安装插件中可用的更新版本并自动安装（支持仅预览不实际更新的 dry-run 模式）。
